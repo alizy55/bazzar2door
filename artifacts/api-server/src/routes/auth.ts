@@ -108,11 +108,14 @@ router.get("/auth/users", async (req, res) => {
 
 router.patch("/auth/user/:id", async (req, res) => {
   try {
-    const { name } = req.body as { name?: string };
-    if (!name?.trim()) return res.status(400).json({ error: "Name is required" });
+    const { name, profileImage } = req.body as { name?: string; profileImage?: string };
+    const updates: Record<string, string> = {};
+    if (name?.trim()) updates.name = name.trim();
+    if (typeof profileImage === "string") updates.profileImage = profileImage;
+    if (Object.keys(updates).length === 0) return res.status(400).json({ error: "Nothing to update" });
     const [user] = await db
       .update(phoneUsersTable)
-      .set({ name: name.trim() })
+      .set(updates as any)
       .where(eq(phoneUsersTable.id, req.params.id))
       .returning();
     if (!user) return res.status(404).json({ error: "User not found" });

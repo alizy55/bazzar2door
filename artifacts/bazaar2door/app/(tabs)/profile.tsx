@@ -1,8 +1,9 @@
 import { useAuth, useUser } from "@/context/AppAuthContext";
 import { Feather } from "@expo/vector-icons";
+import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
@@ -10,16 +11,66 @@ import { useIsAdmin } from "@/lib/admin";
 import { openInstagramProfile } from "@/lib/instagram";
 import { openWhatsAppChat } from "@/lib/whatsapp";
 
+const API_BASE = process.env.EXPO_PUBLIC_DOMAIN
+  ? `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`
+  : "/api";
+
 export default function ProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user } = useUser();
+  const { user, phoneUser, updateProfileImage } = useUser();
   const { signOut } = useAuth();
   const [modal, setModal] = useState<"about" | "support" | null>(null);
+  const [uploadingPic, setUploadingPic] = useState(false);
 
   const email = user?.emailAddresses?.[0]?.emailAddress ?? "";
   const admin = useIsAdmin(email);
+  const profileImageUrl = user?.imageUrl;
+
+  const handlePickImage = async () => {
+    if (!admin || !phoneUser) return;
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert("Permission needed", "Allow photo access to change profile picture.");
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.7,
+        base64: true,
+      });
+      if (result.canceled || !result.assets?.[0]) return;
+      const asset = result.assets[0];
+      if (!asset.base64) {
+        Alert.alert("Error", "Could not read image data.");
+        return;
+      }
+      setUploadingPic(true);
+      const uploadRes = await fetch(`${API_BASE}/upload`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          data: `data:image/jpeg;base64,${asset.base64}`,
+          mimeType: "image/jpeg",
+        }),
+      });
+      if (!uploadRes.ok) throw new Error("Upload failed");
+      const { url } = await uploadRes.json();
+      const fullUrl = process.env.EXPO_PUBLIC_DOMAIN
+        ? `https://${process.env.EXPO_PUBLIC_DOMAIN}${url}`
+        : url;
+      await updateProfileImage(phoneUser.id, fullUrl);
+      Alert.alert("Done", "Profile picture updated!");
+    } catch (e) {
+      Alert.alert("Error", "Failed to update profile picture.");
+    } finally {
+      setUploadingPic(false);
+    }
+  };
 
   const handleSignOut = async () => {
     if (Platform.OS === "web") {
@@ -49,12 +100,27 @@ export default function ProfileScreen() {
       <View style={{ paddingHorizontal: 20 }}>
         <Text style={{ fontSize: 26, fontFamily: "Inter_700Bold", color: colors.foreground }}>Profile</Text>
 
-        <View style={[styles.userCard, { backgroundColor: colors.card, borderColor: colors.border }]}> 
-          <View style={[styles.avatar, { backgroundColor: colors.primary }]}> 
-            <Text style={{ color: "#fff", fontFamily: "Inter_700Bold", fontSize: 26 }}>
-              {(user?.firstName?.[0] ?? email[0] ?? "?").toUpperCase()}
-            </Text>
-          </View>
+        <View style={[styles.userCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Pressable onPress={admin ? handlePickImage : undefined} style={{ position: "relative" }}>
+            {profileImageUrl ? (
+              <Image
+                source={{ uri: profileImageUrl }}
+                style={[styles.avatar, { borderRadius: 36 }]}
+              />
+            ) : (
+              <View style={[styles.avatar, { backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }]}>
+                <Text style={{ color: "#fff", fontFamily: "Inter_700Bold", fontSize: 26 }}>
+                  {(user?.firstName?.[0] ?? email[0] ?? "?").toUpperCase()}
+                </Text>
+              </View>
+            )}
+            {admin && (
+              <View style={[styles.cameraBtn, { backgroundColor: colors.accent }]}>
+                <Feather name={uploadingPic ? "loader" : "camera"} size={12} color="#fff" />
+              </View>
+            )}
+          </Pressable>
+
           <Text style={{ marginTop: 12, color: colors.foreground, fontFamily: "Inter_700Bold", fontSize: 18 }}>
             {user?.firstName || email.split("@")[0]}
           </Text>
@@ -169,7 +235,7 @@ function ProfileItem({
         { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.85 : 1 },
       ]}
     >
-      <View style={[styles.itemIcon, { backgroundColor: colors.muted }]}> 
+      <View style={[styles.itemIcon, { backgroundColor: colors.muted }]}>
         <Feather name={icon} size={18} color={colors.primary} />
       </View>
       <Text style={{ flex: 1, marginLeft: 12, fontFamily: "Inter_500Medium", color: colors.foreground, fontSize: 14 }}>
@@ -191,16 +257,16 @@ const styles = StyleSheet.create({
   avatar: {
     width: 72,
     height: 72,
-    borderRadius: 36,
+  },
+  cameraBtn: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     alignItems: "center",
     justifyContent: "center",
-  },
-  adminBtn: {
-    marginTop: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    padding: 16,
-    borderRadius: 14,
   },
   item: {
     flexDirection: "row",

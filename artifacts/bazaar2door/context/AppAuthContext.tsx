@@ -1,12 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-const SESSION_KEY = "bazaar2door_phone_session_v2";
+const SESSION_KEY = "bazaar2door_phone_session_v3";
+
+const API_BASE = process.env.EXPO_PUBLIC_DOMAIN
+  ? `https://${process.env.EXPO_PUBLIC_DOMAIN}/api`
+  : "/api";
 
 export type PhoneUser = {
   id: string;
   name: string;
   phone: string;
+  profileImage?: string;
 };
 
 export type AppUser = {
@@ -28,6 +33,7 @@ type UserContextValue = {
   user: AppUser;
   phoneUser: PhoneUser | null;
   signIn: (u: PhoneUser) => Promise<void>;
+  updateProfileImage: (userId: string, imageUrl: string) => Promise<void>;
 };
 
 const AuthCtx = createContext<AuthContextValue>({
@@ -41,6 +47,7 @@ const UserCtx = createContext<UserContextValue>({
   user: null,
   phoneUser: null,
   signIn: async () => {},
+  updateProfileImage: async () => {},
 });
 
 export function useAuth() {
@@ -57,6 +64,7 @@ function phoneToAppUser(u: PhoneUser): AppUser {
     firstName: u.name,
     lastName: null,
     emailAddresses: [{ emailAddress: u.phone }],
+    imageUrl: u.profileImage,
   };
 }
 
@@ -87,6 +95,23 @@ export function PhoneAuthProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.removeItem(SESSION_KEY);
   }, []);
 
+  const updateProfileImage = useCallback(async (userId: string, imageUrl: string) => {
+    try {
+      const res = await fetch(`${API_BASE}/auth/user/${userId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profileImage: imageUrl }),
+      });
+      if (!res.ok) throw new Error("Failed to update profile image");
+      const updated: PhoneUser = await res.json();
+      setPhoneUser(updated);
+      await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+    } catch (e) {
+      console.error("updateProfileImage error", e);
+      throw e;
+    }
+  }, []);
+
   const authValue: AuthContextValue = {
     isLoaded,
     isSignedIn: !!phoneUser,
@@ -98,6 +123,7 @@ export function PhoneAuthProvider({ children }: { children: React.ReactNode }) {
     user: phoneUser ? phoneToAppUser(phoneUser) : null,
     phoneUser,
     signIn,
+    updateProfileImage,
   };
 
   return (
@@ -110,7 +136,7 @@ export function PhoneAuthProvider({ children }: { children: React.ReactNode }) {
 export function GuestAuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthCtx.Provider value={{ isLoaded: true, isSignedIn: true, signOut: async () => {} }}>
-      <UserCtx.Provider value={{ isLoaded: true, user: null, phoneUser: null, signIn: async () => {} }}>
+      <UserCtx.Provider value={{ isLoaded: true, user: null, phoneUser: null, signIn: async () => {}, updateProfileImage: async () => {} }}>
         {children}
       </UserCtx.Provider>
     </AuthCtx.Provider>

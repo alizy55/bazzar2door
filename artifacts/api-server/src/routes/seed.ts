@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { sql } from "drizzle-orm";
 import { db, productsTable, doctorsTable, tutorsTable, medicinesTable } from "@workspace/db";
+import fs from "fs";
+import path from "path";
 
 const router = Router();
 
@@ -1552,6 +1554,14 @@ router.post("/seed", async (req, res) => {
     }
     for (const m of seedMedicines) {
       await db.insert(medicinesTable).values(m).onConflictDoNothing();
+    }
+    // Also import bulk medicines from JSON file if it exists
+    const importPath = path.join(process.cwd(), "data", "medicines_import.json");
+    if (fs.existsSync(importPath)) {
+      const bulkMeds = JSON.parse(fs.readFileSync(importPath, "utf-8")) as any[];
+      for (const m of bulkMeds) {
+        await db.insert(medicinesTable).values(m).onConflictDoNothing();
+      }
     }
     res.json({ success: true, message: "Seed data inserted" });
   } catch (e) {
