@@ -4,15 +4,12 @@ import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useColors } from "@/hooks/useColors";
-import { useAdminEmail, useIsAdmin } from "@/lib/admin";
-
 export default function EditProfileScreen() {
   const colors = useColors();
   const { user, phoneUser } = useUser();
 
-  const phone = user?.emailAddresses?.[0]?.emailAddress ?? "";
-  const isAdmin = useIsAdmin(phone);
-  const adminPhone = useAdminEmail();
+  const isAdmin = phoneUser?.isAdmin === true;
+  const adminPhone = phoneUser?.phone ?? "";
 
   return (
     <ScrollView

@@ -12,6 +12,7 @@ export type PhoneUser = {
   name: string;
   phone: string;
   profileImage?: string;
+  isAdmin?: boolean;
 };
 
 export type AppUser = {

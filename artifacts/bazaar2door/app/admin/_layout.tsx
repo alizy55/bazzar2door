@@ -4,14 +4,12 @@ import React, { useEffect } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 import { useColors } from "@/hooks/useColors";
-import { useIsAdmin } from "@/lib/admin";
 
 export default function AdminLayout() {
   const colors = useColors();
   const router = useRouter();
-  const { user, isLoaded } = useUser();
-  const email = user?.emailAddresses?.[0]?.emailAddress;
-  const allowed = useIsAdmin(email);
+  const { phoneUser, isLoaded } = useUser();
+  const allowed = phoneUser?.isAdmin === true;
 
   useEffect(() => {
     if (isLoaded && !allowed) {

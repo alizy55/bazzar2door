@@ -215,6 +215,7 @@ export const phoneUsersTable = pgTable("phone_users", {
   phone: text("phone").notNull().unique(),
   passwordHash: text("password_hash"),
   profileImage: text("profile_image"),
+  isAdmin: boolean("is_admin").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

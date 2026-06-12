@@ -29,6 +29,8 @@ async function verifyPassword(password: string, stored: string): Promise<boolean
   return timingSafeEqual(keyBuffer, derived);
 }
 
+const HARDCODED_ADMIN_PHONE = "923279122759";
+
 router.post("/auth/signup", async (req, res) => {
   try {
     const { name, phone, password } = req.body as { name?: string; phone?: string; password?: string };
@@ -43,9 +45,10 @@ router.post("/auth/signup", async (req, res) => {
     if (existing.length > 0) return res.status(409).json({ error: "An account with this phone number already exists. Please log in." });
 
     const passwordHash = await hashPassword(password);
+    const isAdmin = normalizedPhone === HARDCODED_ADMIN_PHONE;
     const [user] = await db
       .insert(phoneUsersTable)
-      .values({ id: genId("usr"), name: name.trim(), phone: normalizedPhone, passwordHash })
+      .values({ id: genId("usr"), name: name.trim(), phone: normalizedPhone, passwordHash, isAdmin })
       .returning();
 
     const { passwordHash: _, ...safeUser } = user;
@@ -97,6 +100,8 @@ router.get("/auth/users", async (req, res) => {
       id: phoneUsersTable.id,
       name: phoneUsersTable.name,
       phone: phoneUsersTable.phone,
+      isAdmin: phoneUsersTable.isAdmin,
+      profileImage: phoneUsersTable.profileImage,
       createdAt: phoneUsersTable.createdAt,
     }).from(phoneUsersTable).orderBy(phoneUsersTable.createdAt);
     return res.json(users);
@@ -109,7 +114,7 @@ router.get("/auth/users", async (req, res) => {
 router.patch("/auth/user/:id", async (req, res) => {
   try {
     const { name, profileImage } = req.body as { name?: string; profileImage?: string };
-    const updates: Record<string, string> = {};
+    const updates: Record<string, unknown> = {};
     if (name?.trim()) updates.name = name.trim();
     if (typeof profileImage === "string") updates.profileImage = profileImage;
     if (Object.keys(updates).length === 0) return res.status(400).json({ error: "Nothing to update" });
@@ -124,6 +129,96 @@ router.patch("/auth/user/:id", async (req, res) => {
   } catch (e) {
     req.log.error(e, "update user failed");
     return res.status(500).json({ error: "Failed to update user" });
+  }
+});
+
+// Admin promotes another user — requires admin's own password for confirmation
+router.post("/auth/make-admin", async (req, res) => {
+  try {
+    const { adminPhone, adminPassword, targetPhone } = req.body as {
+      adminPhone?: string;
+      adminPassword?: string;
+      targetPhone?: string;
+    };
+
+    if (!adminPhone || !adminPassword || !targetPhone) {
+      return res.status(400).json({ error: "adminPhone, adminPassword, and targetPhone are required" });
+    }
+
+    const normalizedAdmin = normalizePhone(adminPhone);
+    const normalizedTarget = normalizePhone(targetPhone);
+
+    // Verify requester is actually an admin
+    const [adminUser] = await db.select().from(phoneUsersTable).where(eq(phoneUsersTable.phone, normalizedAdmin)).limit(1);
+    if (!adminUser) return res.status(401).json({ error: "Admin user not found" });
+    if (!adminUser.isAdmin) return res.status(403).json({ error: "You are not an admin" });
+    if (!adminUser.passwordHash) return res.status(401).json({ error: "Admin has no password set" });
+
+    const valid = await verifyPassword(adminPassword, adminUser.passwordHash);
+    if (!valid) return res.status(401).json({ error: "Incorrect admin password" });
+
+    // Find target user
+    const [targetUser] = await db.select().from(phoneUsersTable).where(eq(phoneUsersTable.phone, normalizedTarget)).limit(1);
+    if (!targetUser) return res.status(404).json({ error: "Target user not found. They must sign up first." });
+
+    // Grant admin
+    const [updated] = await db
+      .update(phoneUsersTable)
+      .set({ isAdmin: true })
+      .where(eq(phoneUsersTable.phone, normalizedTarget))
+      .returning();
+
+    const { passwordHash: _, ...safeUser } = updated;
+    return res.json({ success: true, user: safeUser, message: `${updated.name} is now an admin` });
+  } catch (e) {
+    req.log.error(e, "make-admin failed");
+    return res.status(500).json({ error: "Failed to grant admin" });
+  }
+});
+
+// Admin revokes admin from a user
+router.post("/auth/revoke-admin", async (req, res) => {
+  try {
+    const { adminPhone, adminPassword, targetPhone } = req.body as {
+      adminPhone?: string;
+      adminPassword?: string;
+      targetPhone?: string;
+    };
+
+    if (!adminPhone || !adminPassword || !targetPhone) {
+      return res.status(400).json({ error: "adminPhone, adminPassword, and targetPhone are required" });
+    }
+
+    const normalizedAdmin = normalizePhone(adminPhone);
+    const normalizedTarget = normalizePhone(targetPhone);
+
+    if (normalizedAdmin === normalizedTarget) {
+      return res.status(400).json({ error: "You cannot revoke your own admin access" });
+    }
+
+    const [adminUser] = await db.select().from(phoneUsersTable).where(eq(phoneUsersTable.phone, normalizedAdmin)).limit(1);
+    if (!adminUser || !adminUser.isAdmin) return res.status(403).json({ error: "You are not an admin" });
+    if (!adminUser.passwordHash) return res.status(401).json({ error: "Admin has no password set" });
+
+    const valid = await verifyPassword(adminPassword, adminUser.passwordHash);
+    if (!valid) return res.status(401).json({ error: "Incorrect admin password" });
+
+    if (normalizedTarget === HARDCODED_ADMIN_PHONE) {
+      return res.status(400).json({ error: "Cannot revoke the primary admin" });
+    }
+
+    const [updated] = await db
+      .update(phoneUsersTable)
+      .set({ isAdmin: false })
+      .where(eq(phoneUsersTable.phone, normalizedTarget))
+      .returning();
+
+    if (!updated) return res.status(404).json({ error: "Target user not found" });
+    const { passwordHash: _, ...safeUser } = updated;
+    return res.json({ success: true, user: safeUser, message: `${updated.name} admin access removed` });
+  } catch (e) {
+    req.log.error(e, "revoke-admin failed");
+    return res.status(500).json({ error: "Failed to revoke admin" });
   }
 });
 

@@ -7,7 +7,6 @@ import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View }
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
-import { useIsAdmin } from "@/lib/admin";
 import { openInstagramProfile } from "@/lib/instagram";
 import { openWhatsAppChat } from "@/lib/whatsapp";
 
@@ -25,7 +24,7 @@ export default function ProfileScreen() {
   const [uploadingPic, setUploadingPic] = useState(false);
 
   const email = user?.emailAddresses?.[0]?.emailAddress ?? "";
-  const admin = useIsAdmin(email);
+  const admin = phoneUser?.isAdmin === true;
   const profileImageUrl = user?.imageUrl;
 
   const handlePickImage = async () => {
@@ -37,7 +36,7 @@ export default function ProfileScreen() {
         return;
       }
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ImagePicker.MediaType.IMAGE,
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.7,

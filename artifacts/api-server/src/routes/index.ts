@@ -13,6 +13,7 @@ import settingsRouter from "./settings";
 import riderBookingsRouter from "./riderBookings";
 import authRouter from "./auth";
 import uploadRouter from "./upload";
+import exportRouter from "./export";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(seedRouter);
 router.use(settingsRouter);
 router.use(riderBookingsRouter);
 router.use(uploadRouter);
+router.use(exportRouter);
 
 export default router;
