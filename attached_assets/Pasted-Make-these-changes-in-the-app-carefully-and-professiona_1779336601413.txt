@@ -1,0 +1,96 @@
+Make these changes in the app carefully and professionally:
+
+1. IMAGE UPLOAD / CAMERA + WHATSAPP SEND
+
+* When user uploads or captures any image, automatically show a WhatsApp button.
+* When user clicks the WhatsApp button:
+
+  * Open WhatsApp chat of admin number automatically.
+  * Attached uploaded image should be ready to send.
+  * Also send a prefilled message with user details and uploaded image info.
+* Use smooth UI and mobile friendly design.
+
+2. COMPLETE DATABASE & DATA CHECK
+
+* Check all medicine, grocery, and food items in database.
+* Ensure no item is missing.
+* Remove all fake, dummy, placeholder, or test data.
+* Use only real and accurate item names, categories, and descriptions.
+* Verify all categories are properly connected.
+
+3. CORRECT IMAGES FOR EVERY ITEM
+
+* Every item must have correct and matching image.
+* Example:
+
+  * Biryani → real biryani image
+  * Burger → burger image
+  * Medicine → correct medicine product image
+* No wrong or random images.
+* No duplicate images.
+* Use clean and optimized images.
+
+4. SEARCH BAR IMPROVEMENT
+
+* Main search bar should search ALL categories:
+
+  * Grocery
+  * Medicines
+  * Food
+  * Any other category
+* Search results should appear instantly while typing.
+* Results must be clickable.
+* User should be able to:
+
+  * Open item
+  * Add to cart directly
+  * View details
+
+5. MEDICINE PRICE SYSTEM
+
+* Medicine prices should NOT be permanently displayed because rates change frequently.
+* When user selects medicine or adds medicine to cart:
+
+  * Show WhatsApp Order button.
+  * Send selected medicine list directly to admin WhatsApp.
+  * Include quantity and medicine names.
+  * Admin will provide latest prices manually.
+
+6. GROCERY & FOOD PRICES
+
+* Check all grocery and food prices carefully.
+* Ensure prices are realistic and properly formatted.
+* No fake pricing.
+* Currency formatting should be consistent everywhere.
+
+7. APP QUALITY CHECK
+
+* Check complete app deeply.
+* Remove all fake buttons, broken pages, empty sections, and demo content.
+* Fix UI alignment issues.
+* Ensure responsive design on mobile and desktop.
+* Ensure all buttons work correctly.
+* Improve app performance and loading speed.
+* Verify cart system works correctly.
+* Verify category filters work correctly.
+* Ensure no console errors or broken API calls.
+
+8. WHATSAPP ORDER FLOW
+
+* When user clicks WhatsApp order button:
+
+  * Open admin WhatsApp directly.
+  * Send properly formatted order message.
+  * Include:
+
+    * User selected items
+    * Quantity
+    * Total (except medicine prices if hidden)
+    * Delivery info if available
+
+9. IMPORTANT
+
+* Use clean production-ready code only.
+* Do not use mock/fake/demo data.
+* Keep UI modern, clean, and professional.
+* Make sure everything works properly before finalizing.

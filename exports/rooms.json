@@ -1,0 +1,32 @@
+[
+  {
+    "id": "room_1",
+    "name": "Standard Single Room",
+    "type": "Single",
+    "description": "Clean aur comfortable single room, AC, attached bath",
+    "price_per_night": 1500,
+    "capacity": 1,
+    "available": true,
+    "created_at": "2026-06-12T05:25:05.227307"
+  },
+  {
+    "id": "room_2",
+    "name": "Double Deluxe Room",
+    "type": "Double",
+    "description": "Spacious double room with AC, TV, attached bath",
+    "price_per_night": 2500,
+    "capacity": 2,
+    "available": true,
+    "created_at": "2026-06-12T05:25:05.44861"
+  },
+  {
+    "id": "room_3",
+    "name": "Family Suite",
+    "type": "Suite",
+    "description": "Full family suite, 2 beds, lounge area, kitchenette",
+    "price_per_night": 4000,
+    "capacity": 5,
+    "available": true,
+    "created_at": "2026-06-12T05:25:05.652345"
+  }
+]

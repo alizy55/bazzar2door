@@ -1,0 +1,29 @@
+[
+  {
+    "id": "notif_1781242649741_npkxke",
+    "user_id": "usr_1781240091580_ud469d",
+    "title": "hy",
+    "message": "njkhjk",
+    "type": "general",
+    "read": true,
+    "created_at": "2026-06-12T05:37:29.742566"
+  },
+  {
+    "id": "notif_1781242649741_gh03yp",
+    "user_id": "usr_1780822116007_gplxc2",
+    "title": "hy",
+    "message": "njkhjk",
+    "type": "general",
+    "read": false,
+    "created_at": "2026-06-12T05:37:29.742546"
+  },
+  {
+    "id": "notif_1781242649741_7tu5yb",
+    "user_id": "usr_1781241765586_jxxepd",
+    "title": "hy",
+    "message": "njkhjk",
+    "type": "general",
+    "read": false,
+    "created_at": "2026-06-12T05:37:29.752141"
+  }
+]

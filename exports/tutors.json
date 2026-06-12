@@ -1,0 +1,90 @@
+[
+  {
+    "id": "tut_1",
+    "name": "Ustad Hamid Saeed",
+    "subject": "Mathematics",
+    "grade": "Matric / FSc",
+    "experience_years": 8,
+    "hourly_rate": 300,
+    "mode": "Online & Home Visit",
+    "rating": 4.8,
+    "created_at": "2026-06-12T05:25:04.425102"
+  },
+  {
+    "id": "tut_2",
+    "name": "Miss Zainab Perveen",
+    "subject": "English Language",
+    "grade": "Primary to Matric",
+    "experience_years": 5,
+    "hourly_rate": 250,
+    "mode": "Online",
+    "rating": 4.7,
+    "created_at": "2026-06-12T05:25:04.61199"
+  },
+  {
+    "id": "tut_3",
+    "name": "Sir Asif Nawaz",
+    "subject": "Physics & Chemistry",
+    "grade": "FSc Pre-Medical",
+    "experience_years": 10,
+    "hourly_rate": 400,
+    "mode": "Home Visit",
+    "rating": 4.9,
+    "created_at": "2026-06-12T05:25:04.815244"
+  },
+  {
+    "id": "tut_4",
+    "name": "Miss Hina Tariq",
+    "subject": "Urdu & Islamiat",
+    "grade": "All Classes",
+    "experience_years": 4,
+    "hourly_rate": 200,
+    "mode": "Online",
+    "rating": 4.6,
+    "created_at": "2026-06-12T05:25:05.011806"
+  },
+  {
+    "id": "tut_5",
+    "name": "Sir Usman Ali",
+    "subject": "Computer Science",
+    "grade": "Grade 9-12 / Programming",
+    "experience_years": 7,
+    "hourly_rate": 1700,
+    "mode": "Online",
+    "rating": 4.7,
+    "created_at": "2026-06-12T05:44:47.139237"
+  },
+  {
+    "id": "tut_6",
+    "name": "Miss Anum Tariq",
+    "subject": "Biology",
+    "grade": "Grade 9-12",
+    "experience_years": 9,
+    "hourly_rate": 1500,
+    "mode": "Online & Home",
+    "rating": 4.8,
+    "created_at": "2026-06-12T05:44:47.142608"
+  },
+  {
+    "id": "tut_7",
+    "name": "Hafiz Saad",
+    "subject": "Quran & Islamiat",
+    "grade": "All ages",
+    "experience_years": 15,
+    "hourly_rate": 1000,
+    "mode": "Online",
+    "rating": 5,
+    "created_at": "2026-06-12T05:44:47.145047"
+  },
+  {
+    "id": "tut_8",
+    "name": "Sir Junaid Sheikh",
+    "subject": "Urdu Literature",
+    "grade": "Grade 6-12",
+    "experience_years": 11,
+    "hourly_rate": 1100,
+    "mode": "Home",
+    "rating": 4.6,
+    "created_at": "2026-06-12T05:44:47.148632"
+  }
+]

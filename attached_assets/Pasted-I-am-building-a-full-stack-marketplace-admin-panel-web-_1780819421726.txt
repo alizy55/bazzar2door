@@ -1,0 +1,77 @@
+I am building a full-stack marketplace/admin panel web app. Please fix the following issues and improve functionality without breaking existing features.
+
+❌ ISSUE 1: Database not saving user data (Admin Panel)
+User data is not being saved in database from admin panel
+Ensure proper backend connection (API + DB write operations)
+Fix missing POST/PUT requests or schema mapping
+Validate that user creation/update is properly stored in DB
+Add proper error handling and logs for failed saves
+
+✔ Expected result:
+When admin adds/edits user data, it must be saved permanently in database and retrievable after refresh.
+
+❌ ISSUE 2: About Us image upload (Gallery not opening)
+In admin panel → About Us section
+Clicking image upload does NOT open gallery/file picker
+Fix input type or click handler
+Ensure image is selected directly from device gallery (no external link required)
+Upload selected image and store it in backend/storage
+Display uploaded image in UI properly
+
+✔ Expected result:
+Admin clicks image → device gallery opens → image selected → uploaded → shown in About Us section.
+
+❌ ISSUE 3: Broadcast message not sending to all users
+Admin panel has "Send to all customers" button
+Messages are NOT delivered to all users
+Fix broadcast system:
+Fetch all users from database
+Loop or bulk insert notifications/messages
+Ensure message is saved in notifications table/collection
+Each user must receive notification in their notification panel
+
+✔ Expected result:
+When admin clicks “Send to all customers”:
+
+All users receive notification instantly
+Message appears in their notification section
+❌ ISSUE 4: Notifications system not working properly
+Notifications should show messages sent from admin
+Users should see:
+New messages
+Broadcast alerts
+Status updates
+
+✔ Fix:
+
+Create proper notification schema if missing
+Link notifications to user ID
+Real-time or refresh-based update system
+❌ ISSUE 5: Order management system (Admin panel)
+Admin should see ALL orders in admin panel
+Each order should show:
+Pending
+Approved
+Cancelled
+
+✔ Required features:
+
+Admin can change order status (Pending → Approved/Cancelled)
+Status update must reflect immediately for user
+Save changes in database
+📌 IMPORTANT REQUIREMENTS
+Do NOT break existing UI design
+Keep frontend structure same
+Only fix backend + logic + missing connections
+Ensure database consistency
+Add console logs for debugging if needed
+Ensure all API routes are properly connected
+🎯 FINAL RESULT EXPECTED
+
+After fixes:
+
+User data saves correctly
+About Us image upload works from gallery
+Broadcast messages reach all users
+Notifications system works properly
+Order status system fully functional

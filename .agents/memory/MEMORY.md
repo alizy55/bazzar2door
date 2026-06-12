@@ -1,0 +1,2 @@
+- [Phone OTP Auth](phone-otp-auth.md) — replaced Clerk with custom phone+OTP system; admin detected by whatsappNumber in siteSettings
+- [Bazaar2Door Seed Data](bazaar2door-seed.md) — DB seeded with real data; admin credentials and API field naming rules

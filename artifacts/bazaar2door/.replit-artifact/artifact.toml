@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "Bazaar2Door"
+version = "1.0.0"
+id = "artifacts/bazaar2door"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 20635
+
+[services.development]
+run = "pnpm --filter @workspace/bazaar2door run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bazaar2door", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/bazaar2door", "run", "serve" ]
+
+[services.env]
+PORT = "20635"
+BASE_PATH = "/"

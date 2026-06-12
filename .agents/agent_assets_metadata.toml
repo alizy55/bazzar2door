@@ -1,0 +1,13 @@
+uploads = []
+
+[[generated]]
+id = "9OhMGFNYYcKRF56aVsLhd"
+uri = "file://artifacts/bazaar2door/assets/images/icon.png"
+type = "image"
+title = "bazaar2door app icon"
+
+[[outputs]]
+id = "qYstcSiCDuyIY5a8lGw5A"
+uri = "file://exports/bazaar2door_database_export.json"
+type = "unspecified"
+title = "Bazaar2Door — Full DB Export (JSON)"

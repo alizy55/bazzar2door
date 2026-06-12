@@ -1,0 +1,16 @@
+export const TALAGANG_AREAS = [
+  "Bazar / Main Market",
+  "Civil Lines",
+  "Satellite Town",
+  "Gulshan Colony",
+  "Islam Nagar",
+  "Green Town",
+  "Peoples Colony",
+  "Mohallah Anjuman",
+  "Chakwal Road",
+  "Hospital Road",
+  "Bypass Road",
+  "Faiz Colony",
+  "Jinnah Colony",
+  "Other Area",
+];

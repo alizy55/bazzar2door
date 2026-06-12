@@ -1,0 +1,127 @@
+import { Router } from "express";
+import { eq } from "drizzle-orm";
+import { scrypt, randomBytes, timingSafeEqual } from "crypto";
+import { promisify } from "util";
+import { db, phoneUsersTable } from "@workspace/db";
+
+const scryptAsync = promisify(scrypt);
+const router = Router();
+
+function genId(prefix: string) {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+}
+
+function normalizePhone(phone: string): string {
+  return phone.replace(/\s|-/g, "").trim();
+}
+
+async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16).toString("hex");
+  const key = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${salt}:${key.toString("hex")}`;
+}
+
+async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  const [salt, hash] = stored.split(":");
+  if (!salt || !hash) return false;
+  const keyBuffer = Buffer.from(hash, "hex");
+  const derived = (await scryptAsync(password, salt, 64)) as Buffer;
+  return timingSafeEqual(keyBuffer, derived);
+}
+
+router.post("/auth/signup", async (req, res) => {
+  try {
+    const { name, phone, password } = req.body as { name?: string; phone?: string; password?: string };
+    if (!name?.trim()) return res.status(400).json({ error: "Name is required" });
+    if (!phone?.trim()) return res.status(400).json({ error: "Phone number is required" });
+    if (!password || password.length < 6) return res.status(400).json({ error: "Password must be at least 6 characters" });
+
+    const normalizedPhone = normalizePhone(phone);
+    if (normalizedPhone.length < 10) return res.status(400).json({ error: "Invalid phone number" });
+
+    const existing = await db.select().from(phoneUsersTable).where(eq(phoneUsersTable.phone, normalizedPhone)).limit(1);
+    if (existing.length > 0) return res.status(409).json({ error: "An account with this phone number already exists. Please log in." });
+
+    const passwordHash = await hashPassword(password);
+    const [user] = await db
+      .insert(phoneUsersTable)
+      .values({ id: genId("usr"), name: name.trim(), phone: normalizedPhone, passwordHash })
+      .returning();
+
+    const { passwordHash: _, ...safeUser } = user;
+    return res.json({ success: true, user: safeUser });
+  } catch (e) {
+    req.log.error(e, "signup failed");
+    return res.status(500).json({ error: "Signup failed. Please try again." });
+  }
+});
+
+router.post("/auth/login", async (req, res) => {
+  try {
+    const { phone, password } = req.body as { phone?: string; password?: string };
+    if (!phone?.trim()) return res.status(400).json({ error: "Phone number is required" });
+    if (!password) return res.status(400).json({ error: "Password is required" });
+
+    const normalizedPhone = normalizePhone(phone);
+    const [user] = await db.select().from(phoneUsersTable).where(eq(phoneUsersTable.phone, normalizedPhone)).limit(1);
+    if (!user) return res.status(401).json({ error: "No account found with this phone number. Please sign up first." });
+    if (!user.passwordHash) return res.status(401).json({ error: "This account was created with OTP. Please contact support." });
+
+    const valid = await verifyPassword(password, user.passwordHash);
+    if (!valid) return res.status(401).json({ error: "Incorrect password. Please try again." });
+
+    const { passwordHash: _, ...safeUser } = user;
+    return res.json({ success: true, user: safeUser });
+  } catch (e) {
+    req.log.error(e, "login failed");
+    return res.status(500).json({ error: "Login failed. Please try again." });
+  }
+});
+
+router.get("/auth/user/:phone", async (req, res) => {
+  try {
+    const normalizedPhone = normalizePhone(req.params.phone);
+    const [user] = await db.select().from(phoneUsersTable).where(eq(phoneUsersTable.phone, normalizedPhone)).limit(1);
+    if (!user) return res.status(404).json({ error: "User not found" });
+    const { passwordHash: _, ...safeUser } = user;
+    return res.json(safeUser);
+  } catch (e) {
+    req.log.error(e, "get user failed");
+    return res.status(500).json({ error: "Failed to get user" });
+  }
+});
+
+router.get("/auth/users", async (req, res) => {
+  try {
+    const users = await db.select({
+      id: phoneUsersTable.id,
+      name: phoneUsersTable.name,
+      phone: phoneUsersTable.phone,
+      createdAt: phoneUsersTable.createdAt,
+    }).from(phoneUsersTable).orderBy(phoneUsersTable.createdAt);
+    return res.json(users);
+  } catch (e) {
+    req.log.error(e, "list users failed");
+    return res.status(500).json({ error: "Failed to list users" });
+  }
+});
+
+router.patch("/auth/user/:id", async (req, res) => {
+  try {
+    const { name } = req.body as { name?: string };
+    if (!name?.trim()) return res.status(400).json({ error: "Name is required" });
+    const [user] = await db
+      .update(phoneUsersTable)
+      .set({ name: name.trim() })
+      .where(eq(phoneUsersTable.id, req.params.id))
+      .returning();
+    if (!user) return res.status(404).json({ error: "User not found" });
+    const { passwordHash: _, ...safeUser } = user;
+    return res.json(safeUser);
+  } catch (e) {
+    req.log.error(e, "update user failed");
+    return res.status(500).json({ error: "Failed to update user" });
+  }
+});
+
+export default router;

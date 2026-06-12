@@ -1,0 +1,79 @@
+[
+  {
+    "id": "doc_1",
+    "name": "Dr. Ahmed Khan",
+    "specialty": "General Physician",
+    "hospital": "Talagang Civil Hospital",
+    "experience_years": 12,
+    "fee": 500,
+    "available_days": "Mon-Sat",
+    "available_time": "9am - 2pm",
+    "created_at": "2026-06-12T05:25:03.395847"
+  },
+  {
+    "id": "doc_2",
+    "name": "Dr. Sara Malik",
+    "specialty": "Gynecologist",
+    "hospital": "DHQ Hospital Chakwal",
+    "experience_years": 8,
+    "fee": 800,
+    "available_days": "Mon-Fri",
+    "available_time": "10am - 4pm",
+    "created_at": "2026-06-12T05:25:03.599736"
+  },
+  {
+    "id": "doc_3",
+    "name": "Dr. Usman Ali",
+    "specialty": "Skin Specialist",
+    "hospital": "Private Clinic Talagang",
+    "experience_years": 6,
+    "fee": 600,
+    "available_days": "Tue-Sun",
+    "available_time": "4pm - 8pm",
+    "created_at": "2026-06-12T05:25:03.806362"
+  },
+  {
+    "id": "doc_4",
+    "name": "Dr. Fatima Iqbal",
+    "specialty": "Child Specialist",
+    "hospital": "MCH Center Talagang",
+    "experience_years": 10,
+    "fee": 500,
+    "available_days": "Mon-Sat",
+    "available_time": "8am - 1pm",
+    "created_at": "2026-06-12T05:25:04.006883"
+  },
+  {
+    "id": "doc_5",
+    "name": "Dr. Bilal Rehman",
+    "specialty": "Orthopedic Surgeon",
+    "hospital": "DHQ Chakwal",
+    "experience_years": 15,
+    "fee": 1000,
+    "available_days": "Mon,Wed,Fri",
+    "available_time": "2pm - 6pm",
+    "created_at": "2026-06-12T05:25:04.220247"
+  },
+  {
+    "id": "doc_6",
+    "name": "Dr. Tariq Mehmood",
+    "specialty": "Orthopedic Surgeon",
+    "hospital": "Bone & Joint Center Talagang",
+    "experience_years": 20,
+    "fee": 4000,
+    "available_days": "Tue, Thu",
+    "available_time": "5:00 PM - 9:00 PM",
+    "created_at": "2026-06-12T05:44:47.13086"
+  },
+  {
+    "id": "doc_7",
+    "name": "Dr. Zainab Raza",
+    "specialty": "Dermatologist",
+    "hospital": "Skin Care Clinic Talagang",
+    "experience_years": 9,
+    "fee": 2200,
+    "available_days": "Mon-Sat",
+    "available_time": "3:00 PM - 7:00 PM",
+    "created_at": "2026-06-12T05:44:47.133886"
+  }
+]

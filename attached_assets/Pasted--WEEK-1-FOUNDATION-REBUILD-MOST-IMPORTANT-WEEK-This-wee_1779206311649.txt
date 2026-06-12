@@ -1,0 +1,636 @@
+# WEEK 1 — FOUNDATION REBUILD (MOST IMPORTANT WEEK)
+
+This week decides whether your app becomes:
+
+* scalable
+* secure
+* deployable
+
+OR becomes impossible to maintain later.
+
+Your ONLY focus this week:
+
+# 1. AUTH SYSTEM
+
+# 2. DATABASE REDESIGN
+
+# 3. MIGRATIONS
+
+# 4. CORE ARCHITECTURE
+
+NOT UI.
+
+---
+
+# DAY 1 — DATABASE REDESIGN PLAN
+
+Before coding anything:
+
+## First Create Final Architecture
+
+You currently have:
+
+* medicines
+* products
+* rooms
+* tutors
+* doctors
+
+But now your app is becoming:
+
+# MULTI-SERVICE MARKETPLACE
+
+Like:
+
+* Daraz
+* Foodpanda
+* PharmEasy
+* Airbnb
+* OLX
+
+combined.
+
+So you need proper scalable structure.
+
+---
+
+# FIRST DECISION (VERY IMPORTANT)
+
+## Choose ONE Database Only
+
+Recommended:
+
+# PostgreSQL
+
+Keep PostgreSQL.
+
+DO NOT:
+
+* mix MongoDB
+* use Firebase DB
+* hybrid databases
+
+PostgreSQL is enough for everything.
+
+---
+
+# STEP 1 — CREATE NEW CORE TABLES
+
+These are mandatory.
+
+---
+
+# USERS TABLE
+
+```sql
+users
+```
+
+Fields:
+
+* id
+* full_name
+* email
+* phone
+* password_hash
+* role
+* is_verified
+* profile_image
+* created_at
+* updated_at
+
+---
+
+# USER ROLES
+
+Roles:
+
+* customer
+* admin
+* vendor
+* pharmacy
+* restaurant_owner
+* delivery_rider
+
+---
+
+# ADDRESSES TABLE
+
+One user can have multiple addresses.
+
+```sql
+addresses
+```
+
+Fields:
+
+* user_id
+* city
+* area
+* street
+* lat
+* lng
+
+---
+
+# STEP 2 — REDESIGN PRODUCTS SYSTEM
+
+Currently you have:
+
+* medicines
+* groceries
+* restaurant items separately
+
+This becomes messy.
+
+---
+
+# BETTER APPROACH
+
+# CREATE UNIFIED PRODUCT SYSTEM
+
+---
+
+# PRODUCTS TABLE
+
+Every sellable thing becomes a product.
+
+Examples:
+
+* medicine
+* grocery
+* food item
+
+all stored here.
+
+---
+
+## products
+
+Fields:
+
+* id
+* title
+* slug
+* description
+* category_id
+* vendor_id
+* product_type
+* brand_id
+* thumbnail
+* status
+* searchable_text
+* created_at
+
+---
+
+# PRODUCT TYPES
+
+Enum:
+
+```txt
+medicine
+grocery
+restaurant_food
+```
+
+---
+
+# STEP 3 — CREATE MEDICINE DETAILS TABLE
+
+Because medicines need special fields.
+
+---
+
+## medicine_details
+
+Fields:
+
+* product_id
+* generic_name
+* dosage
+* manufacturer
+* prescription_required
+* salt_composition
+
+---
+
+# STEP 4 — CREATE RESTAURANT TABLES
+
+---
+
+## restaurants
+
+Fields:
+
+* owner_id
+* name
+* city
+* delivery_time
+* logo
+
+---
+
+## menu_items
+
+Can reference products.
+
+---
+
+# STEP 5 — INVENTORY SYSTEM
+
+VERY IMPORTANT.
+
+---
+
+## inventory
+
+Fields:
+
+* product_id
+* quantity
+* price
+* discounted_price
+* sku
+* stock_status
+
+---
+
+# STEP 6 — CATEGORY SYSTEM
+
+---
+
+## categories
+
+Fields:
+
+* id
+* name
+* parent_id
+* slug
+
+This allows:
+
+* nested categories
+* medicine categories
+* grocery categories
+
+---
+
+# DAY 2 — AUTHENTICATION SYSTEM
+
+# RECOMMENDED STACK
+
+## BEST FOR YOU:
+
+# JWT + Refresh Tokens
+
+Why:
+
+* scalable
+* mobile-friendly
+* works with Expo
+
+---
+
+# CREATE THESE APIs
+
+## Auth APIs
+
+### POST `/auth/register`
+
+### POST `/auth/login`
+
+### POST `/auth/refresh`
+
+### POST `/auth/logout`
+
+### GET `/me`
+
+---
+
+# PASSWORD SECURITY
+
+Use:
+
+## bcrypt
+
+Never store plain passwords.
+
+---
+
+# JWT FLOW
+
+## Access Token
+
+* expires in 15 mins
+
+## Refresh Token
+
+* expires in 30 days
+
+Store refresh tokens in DB.
+
+---
+
+# DAY 3 — ROLE-BASED ACCESS CONTROL
+
+CRITICAL.
+
+---
+
+# CREATE MIDDLEWARES
+
+## authMiddleware
+
+Checks JWT.
+
+---
+
+## adminMiddleware
+
+Only admins allowed.
+
+---
+
+## vendorMiddleware
+
+Only vendors allowed.
+
+---
+
+# PROTECT THESE ROUTES
+
+Currently your APIs are open.
+
+Fix this.
+
+Examples:
+
+```txt
+POST /products
+```
+
+should require:
+
+* admin
+  OR
+* vendor
+
+---
+
+# DAY 4 — DATABASE RELATIONS + MIGRATIONS
+
+# ADD FOREIGN KEYS
+
+Examples:
+
+```txt
+products.category_id
+→ categories.id
+```
+
+```txt
+inventory.product_id
+→ products.id
+```
+
+---
+
+# ENABLE CASCADE RULES
+
+Example:
+
+If product deleted:
+
+* inventory deleted
+* images deleted
+
+---
+
+# DRIZZLE MIGRATIONS
+
+Set up:
+
+```bash
+drizzle-kit generate
+drizzle-kit migrate
+```
+
+VERY important.
+
+---
+
+# DAY 5 — SEARCH ARCHITECTURE
+
+Before importing medicines.
+
+---
+
+# INSTALL TYPESENSE
+
+## Why?
+
+150k medicines cannot rely on:
+
+```sql
+LIKE '%paracetamol%'
+```
+
+That will become slow.
+
+---
+
+# SEARCH FEATURES YOU NEED
+
+* typo tolerance
+* autocomplete
+* filters
+* fast search
+* suggestions
+
+Typesense solves all.
+
+---
+
+# CREATE SEARCH INDEX STRATEGY
+
+When:
+
+* product created
+* product updated
+
+Automatically sync to Typesense.
+
+---
+
+# DAY 6 — ADMIN DASHBOARD FOUNDATION
+
+DO NOT manage 150k medicines from mobile app.
+
+Build admin web panel.
+
+---
+
+# Recommended
+
+## Next.js Admin
+
+Pages:
+
+* dashboard
+* products
+* medicines
+* restaurants
+* inventory
+* orders
+* users
+
+---
+
+# MOST IMPORTANT PAGE
+
+## BULK IMPORT PAGE
+
+Need:
+
+* CSV upload
+* preview
+* validation
+* import progress
+
+---
+
+# DAY 7 — IMPORT PIPELINE
+
+VERY IMPORTANT.
+
+---
+
+# BUILD CSV IMPORTER
+
+Pipeline:
+
+```txt
+CSV
+↓
+Validation
+↓
+Normalization
+↓
+Duplicate Removal
+↓
+Database Insert
+↓
+Typesense Sync
+```
+
+---
+
+# HANDLE THESE PROBLEMS
+
+Medicines dataset usually has:
+
+* duplicates
+* bad spellings
+* missing categories
+* inconsistent brands
+
+Need cleaning scripts.
+
+---
+
+# WHAT YOU SHOULD HAVE AFTER WEEK 1
+
+At end of week 1:
+
+You should have:
+
+## COMPLETE
+
+* auth system
+* users table
+* role system
+* migrations
+* normalized DB
+* protected APIs
+* admin foundation
+* import pipeline base
+* search architecture
+
+---
+
+# WHAT YOU SHOULD NOT DO YET
+
+Avoid:
+
+* payment integration
+* push notifications
+* deployment
+* analytics
+* UI polishing
+
+FIRST stabilize architecture.
+
+---
+
+# MOST IMPORTANT TECH STACK FOR YOU
+
+# FINAL RECOMMENDED STACK
+
+## Mobile App
+
+* Expo React Native
+
+## Backend
+
+* Express + TypeScript
+
+## Database
+
+* PostgreSQL
+
+## ORM
+
+* Drizzle
+
+## Search
+
+* Typesense
+
+## Auth
+
+* JWT
+
+## Admin
+
+* Next.js
+
+## Storage
+
+* Cloudinary
+
+## Cache
+
+* Redis
+
+---
+
+# FIRST TASK FOR YOU RIGHT NOW
+
+START WITH:
+
+# USERS TABLE + AUTH SYSTEM
+
+because everything depends on it:
+
+* orders
+* carts
+* vendors
+* restaurants
+* pharmacy owners
+* admin panel
+
+everything.
+
+That is your first real production step.
