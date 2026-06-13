@@ -27,7 +27,10 @@ export default function ManageScreen() {
   const isCRUD = ["grocery", "hotelling", "medicine", "doctors", "tutors"].includes(entity);
 
   useEffect(() => {
-    if (entity === "orders" || entity === "bookings") {
+    if (entity === "orders") {
+      data.clearNewOrderCount();
+      data.refreshAdminData();
+    } else if (entity === "bookings") {
       data.refreshAdminData();
     }
   }, [entity]);

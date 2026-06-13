@@ -242,6 +242,9 @@ interface DataState {
   refreshUserData: (userId: string) => Promise<void>;
   refreshAdminData: () => Promise<void>;
   refreshCatalog: () => Promise<void>;
+
+  newOrderCount: number;
+  clearNewOrderCount: () => void;
 }
 
 const CART_KEY = "bazaar2door_cart_v1";
@@ -443,6 +446,8 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const [riderBookings, setRiderBookings] = useState<RiderBooking[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [allOrders, setAllOrders] = useState<Order[]>([]);
+  const [newOrderCount, setNewOrderCount] = useState(0);
+  const lastKnownOrderCount = useRef(-1);
   const [allBookings, setAllBookings] = useState<Booking[]>([]);
   const [ready, setReady] = useState(false);
   const [apiError, setApiError] = useState(false);
@@ -492,12 +497,26 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         api.orders.listAll(),
         api.bookings.listAll(),
       ]);
-      setAllOrders((ords as Record<string, unknown>[]).map(mapOrder));
+      const mapped = (ords as Record<string, unknown>[]).map(mapOrder);
+      setAllOrders(mapped);
       setAllBookings((bks as Record<string, unknown>[]).map(mapBooking));
+      const count = mapped.length;
+      if (lastKnownOrderCount.current === -1) {
+        lastKnownOrderCount.current = count;
+      } else if (count > lastKnownOrderCount.current) {
+        const diff = count - lastKnownOrderCount.current;
+        setNewOrderCount((prev) => prev + diff);
+        lastKnownOrderCount.current = count;
+      }
     } catch (e) {
       console.error("refreshAdminData failed", e);
     }
   }, []);
+
+  const clearNewOrderCount = useCallback(() => {
+    setNewOrderCount(0);
+    lastKnownOrderCount.current = allOrders.length;
+  }, [allOrders.length]);
 
   useEffect(() => {
     (async () => {
@@ -799,6 +818,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     saveRoom, deleteRoom,
     updateOrderStatus, updateBookingStatus,
     refreshUserData, refreshAdminData, refreshCatalog,
+    newOrderCount, clearNewOrderCount,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
