@@ -19,7 +19,7 @@ const SECTIONS = [
 export default function AdminHome() {
   const colors = useColors();
   const router = useRouter();
-  const { products, doctors, tutors, orders, bookings } = useData();
+  const { products, doctors, tutors, orders, bookings, allOrders, allBookings } = useData();
 
   const counts: Record<string, number> = {
     grocery: products.filter((p) => p.category === "grocery").length,
@@ -27,8 +27,8 @@ export default function AdminHome() {
     medicine: products.filter((p) => p.category === "medicine").length,
     doctors: doctors.length,
     tutors: tutors.length,
-    orders: orders.length,
-    bookings: bookings.length,
+    orders: allOrders.length,
+    bookings: allBookings.length,
   };
 
   return (

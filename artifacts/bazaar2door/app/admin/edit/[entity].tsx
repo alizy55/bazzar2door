@@ -81,7 +81,7 @@ export default function EditScreen() {
         }
       }
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ImagePicker.MediaType.IMAGE,
         allowsEditing: true,
         aspect: [1, 1],
         quality: 0.5,
@@ -257,17 +257,36 @@ export default function EditScreen() {
       {(entity === "grocery" || entity === "hotelling") && (
         <>
           <View style={{ height: 12 }} />
-          <FormInput
-            label="Sub-category"
-            icon="folder"
-            placeholder={
-              entity === "grocery"
-                ? "Food / Cleaning / Meat / Beauty Care"
-                : "Desi Food / Fast Food / Cakes & Bakes / Sweets / Lunch Box"
-            }
-            value={subCategory}
-            onChangeText={setSubCategory}
-          />
+          <Text style={[styles.label, { color: colors.foreground }]}>Sub-category</Text>
+          <View style={{ height: 6 }} />
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {(entity === "grocery"
+              ? ["Food", "Cleaning", "Meat", "Beauty Care", "Dairy", "Other"]
+              : ["Desi Food", "Fast Food", "BBQ", "Cakes & Bakes", "Sweets", "Drinks", "Tandoor", "Handi", "Soups", "Salads", "Lunch Box", "Other"]
+            ).map((opt) => (
+              <Pressable
+                key={opt}
+                onPress={() => setSubCategory(opt)}
+                style={({ pressed }) => ({
+                  paddingHorizontal: 14,
+                  paddingVertical: 8,
+                  borderRadius: 20,
+                  backgroundColor: subCategory === opt ? colors.primary : colors.muted,
+                  borderWidth: 1,
+                  borderColor: subCategory === opt ? colors.primary : colors.border,
+                  opacity: pressed ? 0.8 : 1,
+                })}
+              >
+                <Text style={{
+                  fontFamily: subCategory === opt ? "Inter_700Bold" : "Inter_400Regular",
+                  fontSize: 13,
+                  color: subCategory === opt ? "#fff" : colors.foreground,
+                }}>
+                  {opt}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
           <View style={{ height: 12 }} />
           <FormInput label="Price (Rs)" icon="dollar-sign" placeholder="0" keyboardType="number-pad" value={price} onChangeText={setPrice} />
           <View style={{ height: 12 }} />

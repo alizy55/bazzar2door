@@ -115,30 +115,40 @@ export default function ManageScreen() {
     }
     if (entity === "orders") {
       if (data.allOrders.length === 0) return <EmptyState icon="package" title="No orders yet" />;
-      const next: Record<OrderStatus, OrderStatus> = {
-        Pending: "Confirmed",
-        Confirmed: "Out for Delivery",
-        Processing: "Out for Delivery",
-        "Out for Delivery": "Delivered",
-        Delivered: "Delivered",
-        Cancelled: "Cancelled",
-      };
       const openMap = (lat: string, lng: string) => {
         const url = `https://www.google.com/maps?q=${lat},${lng}`;
         Linking.openURL(url).catch(() => {});
       };
+      const statusColor: Record<OrderStatus, string> = {
+        Pending: "#f59e0b",
+        Confirmed: "#3b82f6",
+        Processing: "#8b5cf6",
+        "Out for Delivery": "#f97316",
+        Delivered: "#10B981",
+        Cancelled: "#ef4444",
+      };
       return [...data.allOrders].reverse().map((o) => (
         <View key={o.id} style={[styles.orderCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Text style={{ fontFamily: "Inter_700Bold", color: colors.foreground, fontSize: 14 }}>
-              #{o.id.slice(-6).toUpperCase()}
-            </Text>
+          <View style={{ gap: 4, marginBottom: 10 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Text style={{ fontFamily: "Inter_700Bold", color: colors.foreground, fontSize: 15 }}>
+                #{o.id.slice(-6).toUpperCase()}
+              </Text>
+              <View style={{ backgroundColor: statusColor[o.status] + "25", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
+                <Text style={{ color: statusColor[o.status], fontFamily: "Inter_700Bold", fontSize: 11 }}>{o.status}</Text>
+              </View>
+            </View>
             <Text style={{ color: colors.mutedForeground, fontFamily: "Inter_400Regular", fontSize: 12 }}>
-              {o.userEmail}
+              📱 {o.userEmail}
             </Text>
-            <Text style={{ color: colors.mutedForeground, fontFamily: "Inter_400Regular", fontSize: 12 }}>
-              {o.items.length} items · Rs {o.totalPrice} · {o.status}
+            <Text style={{ color: colors.foreground, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
+              {o.items.length} items · Rs {o.totalPrice}
             </Text>
+            {o.items.map((item: any, i: number) => (
+              <Text key={i} style={{ color: colors.mutedForeground, fontFamily: "Inter_400Regular", fontSize: 11 }}>
+                • {item.name} × {item.qty} — Rs {item.price * item.qty}
+              </Text>
+            ))}
             {!!o.deliveryAddress && (
               <Text style={{ color: colors.mutedForeground, fontFamily: "Inter_400Regular", fontSize: 11 }} numberOfLines={2}>
                 📍 {o.deliveryAddress}
@@ -156,34 +166,42 @@ export default function ManageScreen() {
               >
                 <Feather name="map-pin" size={12} color="#fff" />
                 <Text style={{ color: "#fff", fontFamily: "Inter_600SemiBold", fontSize: 11, marginLeft: 4 }}>
-                  View Exact Location
+                  View Location on Map
                 </Text>
               </Pressable>
-            ) : (
-              <Text style={{ color: colors.mutedForeground, fontFamily: "Inter_400Regular", fontSize: 11, fontStyle: "italic" }}>
-                No GPS location
-              </Text>
-            )}
+            ) : null}
           </View>
-          <View style={{ gap: 6 }}>
-            {o.status !== "Delivered" && o.status !== "Cancelled" && (
-              <PrimaryButton
-                title={next[o.status]}
-                size="sm"
-                fullWidth={false}
-                onPress={() => data.updateOrderStatus(o.id, next[o.status])}
-              />
-            )}
-            {o.status !== "Cancelled" && o.status !== "Delivered" && (
-              <PrimaryButton
-                title="Cancel"
-                variant="danger"
-                size="sm"
-                fullWidth={false}
-                onPress={() => data.updateOrderStatus(o.id, "Cancelled")}
-              />
-            )}
-          </View>
+
+          {o.status !== "Delivered" && o.status !== "Cancelled" && (
+            <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+              <Pressable
+                onPress={() => data.updateOrderStatus(o.id, "Confirmed")}
+                style={({ pressed }) => [styles.statusBtn, { backgroundColor: "#3b82f6", opacity: pressed ? 0.8 : 1 }]}
+              >
+                <Feather name="check" size={13} color="#fff" />
+                <Text style={styles.statusBtnText}>Confirm</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => data.updateOrderStatus(o.id, "Delivered")}
+                style={({ pressed }) => [styles.statusBtn, { backgroundColor: "#10B981", opacity: pressed ? 0.8 : 1 }]}
+              >
+                <Feather name="package" size={13} color="#fff" />
+                <Text style={styles.statusBtnText}>Delivered</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  Alert.alert("Cancel Order", "Are you sure you want to cancel this order?", [
+                    { text: "No", style: "cancel" },
+                    { text: "Yes, Cancel", style: "destructive", onPress: () => data.updateOrderStatus(o.id, "Cancelled") },
+                  ]);
+                }}
+                style={({ pressed }) => [styles.statusBtn, { backgroundColor: "#ef4444", opacity: pressed ? 0.8 : 1 }]}
+              >
+                <Feather name="x" size={13} color="#fff" />
+                <Text style={styles.statusBtnText}>Cancel</Text>
+              </Pressable>
+            </View>
+          )}
         </View>
       ));
     }
@@ -275,13 +293,23 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   orderCard: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    padding: 12,
-    borderRadius: 12,
+    padding: 14,
+    borderRadius: 14,
     borderWidth: 1,
-    marginBottom: 10,
-    gap: 10,
+    marginBottom: 12,
+  },
+  statusBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  statusBtnText: {
+    color: "#fff",
+    fontFamily: "Inter_600SemiBold",
+    fontSize: 13,
   },
   mapBtn: {
     flexDirection: "row",
